@@ -330,3 +330,54 @@ body {
   }
 }
 
+/* Sabit ilişki sayacı */
+#together-duration {
+    text-align: center;
+    margin: 50px 15px;
+    padding: 35px 15px;
+    color: #330029;
+    font-weight: 700;
+}
+
+#together-duration h2 {
+    font-size: 32px;
+    margin-bottom: 25px;
+}
+
+#together-duration #duration {
+    font-size: 55px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #ff3366;
+    margin: 20px 0;
+}
+
+#together-duration p {
+    font-size: 20px;
+    margin: 15px 0;
+}
+
+#together-duration span {
+    font-size: 24px;
+    color: #ff6b81;
+}
+
+@media (max-width: 600px) {
+    #together-duration h2 {
+        font-size: 26px;
+    }
+
+    #together-duration #duration {
+        font-size: 40px;
+    }
+
+    #together-duration p {
+        font-size: 17px;
+    }
+
+    #together-duration span {
+        font-size: 20px;
+    }
+}
+
+

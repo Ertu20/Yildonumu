@@ -1,236 +1,239 @@
-document.addEventListener("DOMContentLoaded", () => {
+// Başlangıç tarihi (birlikte olmaya başladığınız tarih)
+// Örnek: 15 Mayıs 2020, 14:30:00
+const baslangicTarihi = new Date(2022, 5, 20, 0, 0, 0);
 
-  // =====================================
-  // SABİT İLİŞKİ SAYACI (Modern & Büyük)
-  // =====================================
+// Sayaç için DOM elementi oluşturduk (galeriden önce ekleniyor)
+const sayaçContainer = document.createElement('section');
+sayaçContainer.id = 'together-duration';
+sayaçContainer.style.textAlign = 'center';
+sayaçContainer.style.margin = '40px 0';
+sayaçContainer.style.color = '#330029';
+sayaçContainer.style.fontWeight = '700';
 
-  const baslangicTarihi = new Date(2022, 5, 20);
-  const bitisTarihi = new Date(2026, 4, 7);
+sayaçContainer.innerHTML = `
+  <h2>Beraberliğimizin Süresi</h2>
+  <div id="duration" style="font-size: 2rem; margin-top: 10px; letter-spacing: 1.5px;">
+    -- yıl -- ay -- gün -- saat -- dakika -- saniye
+  </div>
+`;
 
-  const toplamGun = Math.round(
-    (Date.UTC(
-      bitisTarihi.getFullYear(),
-      bitisTarihi.getMonth(),
-      bitisTarihi.getDate()
-    ) -
-    Date.UTC(
-      baslangicTarihi.getFullYear(),
-      baslangicTarihi.getMonth(),
-      baslangicTarihi.getDate()
-    )) / 86400000
-  );
+const gallerySection = document.getElementById('gallery');
+gallerySection.parentNode.insertBefore(sayaçContainer, gallerySection);
 
-  const sayacContainer = document.createElement("section");
-  sayacContainer.id = "together-duration";
-  sayacContainer.innerHTML = `
-    <div class="duration-card">
-      <div class="duration-label">Birlikte Geçirdiğimiz Zaman</div>
+// Tarihler arası farkı detaylı hesaplama fonksiyonu
+function farkHesapla(baslangic, simdi) {
+  let yil = simdi.getFullYear() - baslangic.getFullYear();
+  let ay = simdi.getMonth() - baslangic.getMonth();
+  let gun = simdi.getDate() - baslangic.getDate();
+  let saat = simdi.getHours() - baslangic.getHours();
+  let dakika = simdi.getMinutes() - baslangic.getMinutes();
+  let saniye = simdi.getSeconds() - baslangic.getSeconds();
 
-      <div id="duration">
-        <span class="duration-number">${toplamGun.toLocaleString("tr-TR")}</span>
-        <span class="duration-unit">Gün</span>
-      </div>
-
-      <div class="duration-badges">
-        <div class="duration-badge">
-          <strong>3</strong>
-          <small>Yıl</small>
-        </div>
-        <div class="duration-badge">
-          <strong>10</strong>
-          <small>Ay</small>
-        </div>
-        <div class="duration-badge">
-          <strong>17</strong>
-          <small>Gün</small>
-        </div>
-      </div>
-
-      <p class="duration-dates">20 Haziran 2022 — 7 Mayıs 2026</p>
-    </div>
-  `;
-
-  const gallerySection = document.getElementById("gallery");
-  if (gallerySection) {
-    gallerySection.parentNode.insertBefore(sayacContainer, gallerySection);
+  if (saniye < 0) {
+    saniye += 60;
+    dakika--;
+  }
+  if (dakika < 0) {
+    dakika += 60;
+    saat--;
+  }
+  if (saat < 0) {
+    saat += 24;
+    gun--;
+  }
+  if (gun < 0) {
+    // Bir önceki ayın kaç gün olduğunu bul
+    const oncekiAy = new Date(simdi.getFullYear(), simdi.getMonth(), 0);
+    gun += oncekiAy.getDate();
+    ay--;
+  }
+  if (ay < 0) {
+    ay += 12;
+    yil--;
   }
 
+  return { yil, ay, gun, saat, dakika, saniye };
+}
 
-  // =====================================
-  // HERO YAZI ANİMASYONU
-  // =====================================
+// Güncelleme fonksiyonu
+function guncelle() {
+  const simdi = new Date();
+  const fark = farkHesapla(baslangicTarihi, simdi);
 
-  const heroTitle = document.querySelector(".hero-content h1");
+  document.getElementById('duration').textContent =
+    `${fark.yil} yıl ${fark.ay} ay ${fark.gun} gün ` +
+    `${fark.saat} saat ${fark.dakika} dakika ${fark.saniye} saniye`;
+}
 
-  if (heroTitle) {
-    const titleText = heroTitle.textContent;
-    heroTitle.textContent = "";
+// İlk çağrı ve her saniye güncelle
+guncelle();
+setInterval(guncelle, 1000);
+//---------------------------
+const heroTitle = document.querySelector('.hero-content h1');
+const text = heroTitle.textContent;
+heroTitle.textContent = '';
+let idx = 0;
 
-    let index = 0;
+function typeWriter() {
+  if (idx < text.length) {
+    heroTitle.textContent += text.charAt(idx);
+    idx++;
+    setTimeout(typeWriter, 120);
+  }
+}
 
-    function typeWriter() {
-      if (index < titleText.length) {
-        heroTitle.textContent += titleText.charAt(index);
-        index++;
-        setTimeout(typeWriter, 120);
-      }
+window.onload = typeWriter;
+//---------------------------
+// Kayan ışık parçacıkları animasyonu
+
+const canvas = document.getElementById('background-canvas');
+const ctx = canvas.getContext('2d');
+
+let width, height;
+function resize() {
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = width;
+  canvas.height = height;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Kalp çizme fonksiyonu
+function drawHeart(ctx, x, y, size, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(0, -3, -3, -3, -3, 0);
+  ctx.bezierCurveTo(-3, 3, 0, 5, 0, 7);
+  ctx.bezierCurveTo(0, 5, 3, 3, 3, 0);
+  ctx.bezierCurveTo(3, -3, 0, -3, 0, 0);
+  ctx.closePath();
+  ctx.fillStyle = `rgba(255, 51, 102, ${alpha})`; // Pembe ton
+  ctx.shadowColor = `rgba(255, 51, 102, ${alpha})`;
+  ctx.shadowBlur = 6;
+  ctx.fill();
+  ctx.restore();
+}
+
+// Kalp parçacık sınıfı
+class HeartParticle {
+  constructor() {
+    this.reset();
+  }
+
+  reset() {
+    this.x = Math.random() * width;
+    this.y = -10 - Math.random() * 100; // ekran üstünden başla
+    this.size = 0.8 + Math.random() * 0.8; // 0.8 - 1.6 arasında
+    this.speedY = 0.5 + Math.random() * 1; // yavaş aşağı hareket
+    this.speedX = (Math.random() - 0.5) * 0.6; // sağa sola hafif sallanma
+    this.alpha = 0.2 + Math.random() * 0.5;
+    this.alphaChange = 0.002 + Math.random() * 0.003;
+    this.alphaIncreasing = Math.random() > 0.5;
+  }
+
+  update() {
+    this.y += this.speedY;
+    this.x += this.speedX;
+
+    // Sınırlar içinde kal
+    if (this.x < 0) this.x = width;
+    else if (this.x > width) this.x = 0;
+
+    // Opaklık dalgalanması
+    if (this.alphaIncreasing) {
+      this.alpha += this.alphaChange;
+      if (this.alpha >= 0.7) this.alphaIncreasing = false;
+    } else {
+      this.alpha -= this.alphaChange;
+      if (this.alpha <= 0.2) this.alphaIncreasing = true;
     }
 
-    typeWriter();
-  }
-
-
-  // =====================================
-  // KALP PARÇACIK ANİMASYONU DURDURULDU
-  // =====================================
-
-  const canvas = document.getElementById("background-canvas");
-  if (canvas) {
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Ekranın altına ulaşınca resetle
+    if (this.y > height + 20) {
+      this.reset();
+      this.y = -10;
     }
-    canvas.style.display = "none";
   }
 
+  draw(ctx) {
+    drawHeart(ctx, this.x, this.y, this.size, this.alpha);
+  }
+}
 
-  // =====================================
-  // YAN BOŞLUKTA SOLAN ÇİÇEK BUKETİ
-  // =====================================
+const heartsCount = 70;
+const hearts = [];
 
-  const bouquet = document.createElement("div");
-  bouquet.id = "withering-bouquet";
-  bouquet.setAttribute("aria-hidden", "true");
-  bouquet.innerHTML = `
-    <svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg">
-      <!-- Dökülen yapraklar -->
-      <ellipse class="falling-petal p1" cx="72" cy="115" rx="8" ry="13" />
-      <ellipse class="falling-petal p2" cx="105" cy="95" rx="7" ry="12" />
-      <ellipse class="falling-petal p3" cx="132" cy="120" rx="8" ry="13" />
-      <ellipse class="falling-petal p4" cx="88" cy="135" rx="6" ry="10" />
+for (let i = 0; i < heartsCount; i++) {
+  hearts.push(new HeartParticle());
+}
 
-      <!-- Saplar -->
-      <g class="stems">
-        <path class="stem stem-left" d="M100 260 Q85 190 65 110" />
-        <path class="stem stem-mid" d="M100 260 Q100 185 100 85" />
-        <path class="stem stem-right" d="M100 260 Q118 190 138 112" />
-      </g>
+function animateHeartsDown() {
+  ctx.clearRect(0, 0, width, height);
 
-      <!-- Yeşil yapraklar -->
-      <g class="leaves">
-        <path class="leaf leaf-1" d="M84 195 Q55 178 46 198 Q66 212 84 195 Z" />
-        <path class="leaf leaf-2" d="M116 198 Q146 180 154 202 Q134 214 116 198 Z" />
-        <path class="leaf leaf-3" d="M96 225 Q68 214 64 234 Q82 242 96 225 Z" />
-      </g>
+  hearts.forEach(h => {
+    h.update();
+    h.draw(ctx);
+  });
 
-      <!-- Buket kağıdı & kurdele -->
-      <g class="wrap">
-        <polygon points="100,295 58,218 142,218" fill="rgba(255,245,248,0.65)" stroke="rgba(139,0,71,0.28)" stroke-width="2" />
-        <polygon points="100,295 72,226 128,226" fill="rgba(255,230,238,0.55)" />
-        <rect x="82" y="246" width="36" height="9" rx="4" fill="#a8325a" />
-        <path d="M95 255 Q80 272 86 280" fill="none" stroke="#a8325a" stroke-width="3" stroke-linecap="round"/>
-        <path d="M105 255 Q120 272 114 280" fill="none" stroke="#a8325a" stroke-width="3" stroke-linecap="round"/>
-      </g>
+  requestAnimationFrame(animateHeartsDown);
+}
 
-      <!-- Çiçek başları (solarak bükülen) -->
-      <g class="flower flower-left">
-        <g transform="translate(65, 110)">
-          <circle class="petal" cx="0" cy="-16" r="13" />
-          <circle class="petal" cx="15" cy="-5" r="13" />
-          <circle class="petal" cx="9" cy="13" r="13" />
-          <circle class="petal" cx="-9" cy="13" r="13" />
-          <circle class="petal" cx="-15" cy="-5" r="13" />
-          <circle class="flower-center" cx="0" cy="0" r="8" />
-        </g>
-      </g>
-
-      <g class="flower flower-mid">
-        <g transform="translate(100, 82)">
-          <circle class="petal" cx="0" cy="-18" r="15" />
-          <circle class="petal" cx="17" cy="-5" r="15" />
-          <circle class="petal" cx="11" cy="14" r="15" />
-          <circle class="petal" cx="-11" cy="14" r="15" />
-          <circle class="petal" cx="-17" cy="-5" r="15" />
-          <circle class="flower-center" cx="0" cy="0" r="9" />
-        </g>
-      </g>
-
-      <g class="flower flower-right">
-        <g transform="translate(138, 112)">
-          <circle class="petal" cx="0" cy="-16" r="13" />
-          <circle class="petal" cx="15" cy="-5" r="13" />
-          <circle class="petal" cx="9" cy="13" r="13" />
-          <circle class="petal" cx="-9" cy="13" r="13" />
-          <circle class="petal" cx="-15" cy="-5" r="13" />
-          <circle class="flower-center" cx="0" cy="0" r="8" />
-        </g>
-      </g>
-    </svg>
-  `;
-  document.body.appendChild(bouquet);
-
-
-  // =====================================
-  // MÜZİK ÇALAR
-  // =====================================
-
+animateHeartsDown();
+//---------------------------
+window.addEventListener("DOMContentLoaded", () => {
   const music = document.getElementById("bgMusic");
   const toggleBtn = document.getElementById("musicToggle");
   const prevBtn = document.getElementById("prevTrack");
   const nextBtn = document.getElementById("nextTrack");
   const musicName = document.getElementById("music-name");
 
-  if (music && toggleBtn && prevBtn && nextBtn && musicName) {
+  const tracks = [
+    { src: "Duman.mp3", name: "Duman - Senden Daha Güzel" },
+    { src: "Lucky.mp3", name: "Lucky" },
+    { src: "Lady.mp3", name: "Lady Gaga - Die With a Smile" },
+    { src: "Toprak.mp3", name: "Can Ozan - Toprak Yağmura" },
+    { src: "Can.mp3", name: "Can Ozan - Öyle Kolay Aşık Olmam" }
+  ];
 
-    const tracks = [
-      { src: "Duman.mp3", name: "Duman - Senden Daha Güzel" },
-      { src: "Lucky.mp3", name: "Lucky" },
-      { src: "Lady.mp3", name: "Lady Gaga - Die With a Smile" },
-      { src: "Toprak.mp3", name: "Can Ozan - Toprak Yağmura" },
-      { src: "Can.mp3", name: "Can Ozan - Öyle Kolay Aşık Olmam" }
-    ];
+  let currentTrack = 0;
 
-    let currentTrack = 0;
-
-    function updateMusicButton() {
-      toggleBtn.textContent = music.paused ? "🔇" : "🔊";
-    }
-
-    function playMusic() {
-      music.play()
-        .then(updateMusicButton)
-        .catch(() => updateMusicButton());
-    }
-
-    function loadTrack(index, autoPlay = true) {
-      currentTrack = (index + tracks.length) % tracks.length;
-      music.src = tracks[currentTrack].src;
-      musicName.textContent = "🎶 " + tracks[currentTrack].name;
-      music.load();
-
-      if (autoPlay) {
-        playMusic();
-      } else {
-        updateMusicButton();
-      }
-    }
-
-    toggleBtn.addEventListener("click", () => {
-      if (music.paused) {
-        playMusic();
-      } else {
-        music.pause();
-        updateMusicButton();
-      }
-    });
-
-    prevBtn.addEventListener("click", () => loadTrack(currentTrack - 1));
-    nextBtn.addEventListener("click", () => loadTrack(currentTrack + 1));
-
-    music.addEventListener("play", updateMusicButton);
-    music.addEventListener("pause", updateMusicButton);
-
-    loadTrack(0, false);
+  function loadTrack(index) {
+    music.src = tracks[index].src;
+    musicName.textContent = "🎶 " + tracks[index].name;
+    music.play().catch(() => {});
   }
 
+  toggleBtn.addEventListener("click", () => {
+    if (music.paused) {
+      music.play();
+      toggleBtn.textContent = "🔊";
+    } else {
+      music.pause();
+      toggleBtn.textContent = "🔇";
+    }
+  });
+
+  prevBtn.addEventListener("click", () => {
+    currentTrack = (currentTrack - 1 + tracks.length) % tracks.length;
+    loadTrack(currentTrack);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    currentTrack = (currentTrack + 1) % tracks.length;
+    loadTrack(currentTrack);
+  });
+
+  // İlk yükleme
+  loadTrack(currentTrack);
+
+  // Kullanıcı ilk tıkladığında çalmaya başlasın (tarayıcı güvenliği için)
+  document.body.addEventListener("click", () => {
+    if (music.paused) {
+      music.play().catch(() => {});
+    }
+  }, { once: true });
 });

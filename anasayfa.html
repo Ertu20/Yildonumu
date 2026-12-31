@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Seninle bir ömür birlikte biriktirdiğimiz güzel anılar.">
+  <meta name="description" content="Birlikte biriktirdiğimiz anılar.">
   <title>Seninle Bir Ömür Birlikte - Anasayfa</title>
   <link rel="stylesheet" href="anasayfa.css">
 </head>
@@ -13,7 +13,7 @@
 
   <canvas id="background-canvas"></canvas>
 
-  <!-- Hero Section -->
+  <!-- Hero -->
   <section class="hero" id="hero">
     <img src="Foto/sahil2.jpg" alt="Kapak Fotoğrafı" class="hero-img">
 
@@ -31,7 +31,6 @@
 
   <!-- Galeri -->
   <section class="gallery" id="gallery">
-
     <img src="Foto/sahil2.jpg" alt="Birlikte güzel anımız" class="gallery-img">
     <img src="Foto/akvaryum.jpg" alt="Hatıralarımız" class="gallery-img">
     <img src="Foto/akvaryumboydan.jpg" alt="Birlikte anımız" class="gallery-img">
@@ -46,7 +45,7 @@
     <img src="Foto/sahil.jpg" alt="Sahil anımız" class="gallery-img">
     <img src="Foto/sahil2.jpg" alt="Sahil hatıramız" class="gallery-img">
     <img src="Foto/sahilayakta.jpg" alt="Sahilde birlikte" class="gallery-img">
-    <img src="Foto/sahilbakıs.jpg" alt="Birlikte bakışımız" class="gallery-img">
+    <img src="Foto/sahilbakıs.jpg" alt="Sahil hatıramız" class="gallery-img">
     <img src="Foto/selfie1.jpg" alt="Selfie 1" class="gallery-img">
     <img src="Foto/selfie2.jpg" alt="Selfie 2" class="gallery-img">
     <img src="Foto/selfie3.jpg" alt="Selfie 3" class="gallery-img">
@@ -54,25 +53,23 @@
     <img src="Foto/selfie5.jpg" alt="Selfie 5" class="gallery-img">
     <img src="Foto/selfie6.jpg" alt="Selfie 6" class="gallery-img">
     <img src="Foto/selfie7.jpg" alt="Selfie 7" class="gallery-img">
-
   </section>
 
   <!-- Lightbox -->
-  <div id="lightbox" class="hidden" role="dialog" aria-modal="true" aria-label="Fotoğraf görüntüleme">
+  <div id="lightbox" class="hidden" role="dialog"
+       aria-modal="true" aria-label="Fotoğraf görüntüleme">
 
-    <button type="button" id="lightbox-close" aria-label="Fotoğrafı kapat">&times;</button>
+    <button type="button" id="lightbox-close"
+            aria-label="Fotoğrafı kapat">&times;</button>
 
     <img id="lightbox-img" src="" alt="Fotoğraf Tam Ekran">
-
   </div>
 
-  <!-- Mesaj Bölümü -->
+  <!-- Mesajlar -->
   <section class="message" id="messages">
-
     <h2>Kalpten Gelenler</h2>
 
     <div id="message-slider">
-
       <div class="slide active">Seninle her anı daha özel, her gün daha güzel. İyi ki varsın hayatımda...</div>
       <div class="slide">Seninle gülmek dünyanın en güzel melodisi gibi.</div>
       <div class="slide">Birlikte yazdığımız bu hikaye sonsuza dek sürsün.</div>
@@ -91,19 +88,16 @@
       <div class="slide">Senin gülümsemen, hayatımı aydınlatıyor.</div>
       <div class="slide">Seninle olduğumda, gerçekten kendimi tamamlanmış hissediyorum.</div>
       <div class="slide">Kalbim, senin için atıyor.</div>
-
     </div>
 
     <div class="slider-controls">
       <button type="button" id="prevMsg" aria-label="Önceki mesaj">&lt;</button>
       <button type="button" id="nextMsg" aria-label="Sonraki mesaj">&gt;</button>
     </div>
-
   </section>
 
   <!-- Videolar -->
   <section class="video-section" id="videos">
-
     <h2>Anılarımız</h2>
 
     <video controls width="320" poster="Foto/ssedit.png">
@@ -135,12 +129,13 @@
       <source src="Foto/3pasta.mp4" type="video/mp4">
       Tarayıcınız video etiketini desteklemiyor.
     </video>
-
   </section>
 
   <!-- Geri Dön -->
   <footer>
-    <button type="button" onclick="window.location.href='index.html'" aria-label="Geri Dön">
+    <button type="button"
+            onclick="window.location.href='index.html'"
+            aria-label="Geri Dön">
       Geri Dön
     </button>
   </footer>
@@ -156,13 +151,11 @@
     <button type="button" id="nextTrack" aria-label="Sonraki şarkı">⏭️</button>
   </div>
 
-  <!-- JavaScript -->
+  <!-- Lightbox ve mesaj slider -->
   <script>
-    // Lightbox
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxClose = document.getElementById('lightbox-close');
-    const galleryImages = document.querySelectorAll('.gallery-img');
 
     function closeLightbox() {
       lightbox.classList.add('hidden');
@@ -170,7 +163,7 @@
       lightboxImg.alt = '';
     }
 
-    galleryImages.forEach(img => {
+    document.querySelectorAll('.gallery-img').forEach(img => {
       img.addEventListener('click', () => {
         lightbox.classList.remove('hidden');
         lightboxImg.src = img.src;
@@ -181,18 +174,14 @@
     lightboxClose.addEventListener('click', closeLightbox);
 
     lightbox.addEventListener('click', event => {
-      if (event.target === lightbox) {
-        closeLightbox();
-      }
+      if (event.target === lightbox) closeLightbox();
     });
 
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !lightbox.classList.contains('hidden')) {
-        closeLightbox();
-      }
+      if (event.key === 'Escape') closeLightbox();
     });
 
-    // Mesaj Slider
+    // Mesaj slider
     const slides = document.querySelectorAll('#message-slider .slide');
     const prevBtn = document.getElementById('prevMsg');
     const nextBtn = document.getElementById('nextMsg');
@@ -209,13 +198,8 @@
       });
     }
 
-    prevBtn.addEventListener('click', () => {
-      showSlide(currentSlide - 1);
-    });
-
-    nextBtn.addEventListener('click', () => {
-      showSlide(currentSlide + 1);
-    });
+    prevBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => showSlide(currentSlide + 1));
 
     showSlide(0);
   </script>

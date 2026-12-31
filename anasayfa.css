@@ -278,3 +278,15 @@
     opacity: 0.85;
   }
 }
+/* EN ALTA KOY */
+#withering-bouquet {
+  position: fixed !important;
+  right: 28px !important;
+  bottom: 24px !important;
+  width: 170px !important;
+  height: auto !important;
+  pointer-events: none;
+  z-index: 9990 !important;
+  display: block !important;
+  filter: drop-shadow(0 12px 24px rgba(51, 0, 41, 0.25));
+}
